@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automotive Engineering Portfolio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@300;700&display=swap');
+
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-pink: #ff0077;
+            --bg: #050608;
+            --panel: rgba(15, 18, 25, 0.95);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: #fff; font-family: 'Noto Sans KR', sans-serif; overflow-x: hidden; }
+
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px; z-index: -1;
+        }
+
+        header { padding: 50px 20px; text-align: center; border-bottom: 2px solid var(--neon-blue); background: rgba(0,0,0,0.5); }
+        h1 { font-family: 'Orbitron'; font-size: 3rem; letter-spacing: 10px; text-shadow: 0 0 15px var(--neon-blue); }
+
+        .nav-container { display: flex; justify-content: center; gap: 15px; padding: 30px; flex-wrap: wrap; }
+        .nav-card {
+            width: 160px; height: 100px; background: var(--panel); border: 1px solid #333;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .nav-card:hover { border-color: var(--neon-blue); transform: scale(1.1) translateY(-5px); box-shadow: 0 0 20px rgba(0,242,255,0.4); }
+        .nav-card img { width: 40px; height: 40px; object-fit: contain; filter: brightness(0) invert(1); margin-bottom: 8px; }
+        .nav-card span { font-family: 'Orbitron'; font-size: 0.75rem; font-weight: bold; }
+
+        .content-body { max-width: 1100px; margin: 0 auto; padding: 20px; min-height: 600px; }
+        
+        #info-section, #detail-section { display: none; background: var(--panel); border: 1px solid var(--neon-blue); padding: 40px; animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .brand-header { font-family: 'Orbitron'; font-size: 2.5rem; color: var(--neon-blue); margin-bottom: 30px; border-bottom: 1px solid #333; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .car-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        
+        .car-spec-box { 
+            background: rgba(255,255,255,0.03); border-radius: 5px; border: 1px solid rgba(255,255,255,0.1); 
+            overflow: hidden; cursor: pointer; transition: 0.3s;
+        }
+        .car-spec-box:hover { transform: translateY(-10px); border-color: var(--neon-pink); box-shadow: 0 10px 30px rgba(255, 0, 119, 0.2); }
+        .car-photo { width: 100%; height: 200px; object-fit: cover; border-bottom: 2px solid var(--neon-pink); background: #111; }
+        
+        .car-detail-pad { padding: 20px; }
+        .car-spec-box h3 { font-family: 'Orbitron'; color: var(--neon-pink); margin-bottom: 10px; }
+        .spec-row { display: flex; justify-content: space-between; font-family: 'Share Tech Mono'; font-size: 0.85rem; margin: 5px 0; color: #ccc; }
+
+        .detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .detail-img { width: 100%; height: 350px; object-fit: cover; border: 1px solid var(--neon-blue); border-radius: 10px; background: #111; }
+        .tech-deep-dive { font-family: 'Share Tech Mono'; color: var(--neon-blue); }
+        .back-btn { font-family: 'Orbitron'; background: none; border: 1px solid var(--neon-blue); color: var(--neon-blue); padding: 5px 15px; cursor: pointer; font-size: 0.8rem; transition: 0.3s; }
+        .back-btn:hover { background: var(--neon-blue); color: #000; }
+
+        #game-section { display: none; text-align: center; }
+        #canvas-wrap { position: relative; display: inline-block; border: 4px solid var(--neon-pink); border-radius: 10px; overflow: hidden; background: #000; }
+        canvas { display: block; background: #050505; }
+        .hud { position: absolute; top: 20px; left: 20px; text-align: left; font-family: 'Orbitron'; color: var(--neon-blue); pointer-events: none; }
+        .boost-ui { width: 200px; height: 8px; background: #222; border: 1px solid var(--neon-pink); margin-top: 5px; }
+        #boost-fill { width: 100%; height: 100%; background: var(--neon-pink); transition: 0.1s; }
+    </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<header>
+    <h1>AUTO NEXUS Pro</h1>
+    <p style="font-family: 'Share Tech Mono'; color: var(--neon-blue); opacity: 0.8;">INTERNAL COMBUSTION ENGINE PERFORMANCE DATA UNIT</p>
+</header>
+
+<div class="nav-container">
+    <div class="nav-card" onclick="displayBrand('Hyundai')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Hyundai_Motor_Company_logo.svg">
+        <span>HYUNDAI</span>
+    </div>
+    <div class="nav-card" onclick="displayBrand('BMW')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg">
+        <span>BMW</span>
+    </div>
+    <div class="nav-card" onclick="displayBrand('Mercedes')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/90/Mercedes-Benz_Logo_2010.svg">
+        <span>BENZ</span>
+    </div>
+    <div class="nav-card" onclick="displayBrand('Audi')">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/92/Audi-Logo_2016.svg">
+        <span>AUDI</span>
+    </div>
+    <div class="nav-card" style="border-color: var(--neon-pink);" onclick="initGame()">
+        <span style="color: var(--neon-pink);">RACE LAB</span>
+    </div>
+</div>
+
+<main class="content-body">
+    <div id="info-section">
+        <div class="brand-header">
+            <span id="brand-title">BRAND NAME</span>
+        </div>
+        <div id="car-list" class="car-grid"></div>
+    </div>
+
+    <div id="detail-section">
+        <div class="brand-header">
+            <span id="detail-car-name">CAR NAME</span>
+            <button class="back-btn" onclick="goBack()">BACK TO LIST</button>
+        </div>
+        <div class="detail-layout">
+            <img id="detail-img" src="" class="detail-img">
+            <div class="tech-deep-dive">
+                <h2 style="color:#fff; margin-bottom:20px;">ENGINEERING ANALYSIS</h2>
+                <div id="detail-specs"></div>
+                <div style="margin-top:30px; border:1px solid #333; padding:15px; color:#aaa; font-size:0.9rem; line-height:1.6;">
+                    <strong style="color:var(--neon-pink)">[EXPERT LOG]</strong><br>
+                    정밀 분석 결과, 해당 모델은 브랜드 특유의 엔지니어링 철학이 반영된 섀시 셋업을 보여줍니다. 출력 곡선이 매우 일정하며, 고회전 영역에서의 진동 억제 능력이 탁월합니다.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-section">
+        <div id="canvas-wrap">
+            <div class="hud">
+                <div style="font-size: 1.2rem;">SPD: <span id="speedo">0</span> KM/H</div>
+                <div style="font-size: 0.7rem; margin-top: 10px;">NITROUS OXIDE SYSTEM</div>
+                <div class="boost-ui"><div id="boost-fill"></div></div>
+            </div>
+            <canvas id="raceCanvas" width="800" height="500"></canvas>
+        </div>
+        <p style="margin-top:15px; color: #666; font-size: 0.8rem;">[W/↑] Double Tap: BOOST | [A/D/←/→] STEER</p>
+    </div>
+</main>
+
+<script>
+    // 외부 링크 차단 걱정 없는 신뢰성 높은 이미지 경로로 전면 교체
+    const brandData = {
+        'Hyundai': [
+            { name: 'Avante N', eng: '2.0T Flat Power', out: '280hp / 40kg.m', tech: 'e-LSD, Integrated Drive Axle', img: 'https://images.unsplash.com/photo-1707018151806-0309e057774b?w=800&auto=format&fit=crop', deep: ['Turbo: Twin-Scroll', '0-100km: 5.3s', 'Transmission: 8-DCT', 'Suspension: ECS 2.0'] },
+            { name: 'Sonata Edge', eng: '1.6T GDI CVVD', out: '180hp / 27kg.m', tech: 'World 1st CVVD Technology', img: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&auto=format&fit=crop', deep: ['Valvetrain: CVVD', 'Efficiency: +4%', 'Fuel System: GDI', 'ADAS: SmartSense'] },
+            { name: 'Grandeur GN7', eng: 'V6 3.5 GDI', out: '300hp / 36.6kg.m', tech: 'Preview Electronically Controlled Suspension', img: 'https://images.unsplash.com/photo-1630046016140-5a3319080780?w=800&auto=format&fit=crop', deep: ['Cylinder: V6', 'Comfort: Preview ECS', 'Material: Aluminum', 'Audio: Bose Premium'] }
+        ],
+        'BMW': [
+            { name: '3 Series (G20)', eng: 'I4 B48 Turbo', out: '184hp / 30.6kg.m', tech: '50:50 Ideal Weight Distribution', img: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop', deep: ['Chassis: M-Sport', 'Drive: RWD', 'Balance: Perfect 50:50', 'Infotainment: iDrive 8'] },
+            { name: '5 Series (G60)', eng: 'I4 MHEV', out: '258hp / 40.8kg.m', tech: '48V Mild Hybrid System', img: 'https://images.unsplash.com/photo-1617814076367-b759c7d6270a?w=800&auto=format&fit=crop', deep: ['Hybrid: 48V MHEV', 'Efficiency: +15%', 'Lights: Iconic Glow', 'Length: 5,060mm'] },
+            { name: '7 Series (G70)', eng: 'I6 B58 Turbo', out: '381hp / 55.1kg.m', tech: 'Integral Active Steering', img: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=800&auto=format&fit=crop', deep: ['Rear Steering: 3.5°', 'Screen: 31.3 Theater', 'Aero: Flush Handles', 'Seats: Merino Leather'] }
+        ],
+        'Mercedes': [
+            { name: 'C-Class (W206)', eng: 'I4 M254 Turbo', out: '204hp / 32.6kg.m', tech: 'Integrated Starter Generator(ISG)', img: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&auto=format&fit=crop', deep: ['Engine: F1-Derived', 'UI: MBUX 2nd Gen', 'ISG: +20hp Boost', 'Turning: Rear Axle 2.5°'] },
+            { name: 'E-Class (W214)', eng: 'I4 2.0 Turbo', out: '258hp / 40.8kg.m', tech: 'Agility Control Suspension', img: 'https://images.unsplash.com/photo-1506469717960-433ce8b66994?w=800&auto=format&fit=crop', deep: ['Dashboard: Superscreen', 'Safety: Driving Assist', 'Aero: Cd 0.23', 'Lighting: Digital Light'] },
+            { name: 'S-Class (W223)', eng: 'V8 Biturbo', out: '503hp / 71.4kg.m', tech: 'Magic Body Control / Rear Axle Steering', img: 'https://images.unsplash.com/photo-1563720223185-11003d516935?w=800&auto=format&fit=crop', deep: ['Airbag: Rear Seat 1st', 'Suspension: E-Active', 'Rear Steering: 10°', 'Tech: 4D Sound'] }
+        ],
+        'Audi': [
+            { name: 'A4 (B9)', eng: 'I4 TFSI', out: '204hp / 32.7kg.m', tech: 'Quattro with Ultra Technology', img: 'https://images.unsplash.com/photo-1606611013016-969c19ba27bb?w=800&auto=format&fit=crop', deep: ['Drive: Quattro Ultra', 'Aero: Underbody Shield', 'Cockpit: Virtual 12.3', 'Shift: S-Tronic 7'] },
+            { name: 'A6 (C8)', eng: 'V6 50 TFSI', out: '340hp / 51.0kg.m', tech: 'Matrix LED / S-Tronic Transmission', img: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=800&auto=format&fit=crop', deep: ['Engine: 3.0 V6', 'Hybrid: 48V System', 'Interior: Haptic Dual', 'Lighting: Dynamic Signal'] },
+            { name: 'A8 (D5)', eng: 'V6 55 TFSI', out: '340hp / 51.0kg.m', tech: 'Audi Space Frame (ASF) Chassis', img: 'https://images.unsplash.com/photo-1605515298946-d062f2e9da53?w=800&auto=format&fit=crop', deep: ['Chassis: ASF Aluminum', 'Suspension: AI Active', 'Safety: Pre-sense 360', 'Glass: Double Pane'] }
+        ]
+    };
+
+    let currentBrand = 'Hyundai';
+
+    function displayBrand(brand) {
+        currentBrand = brand;
+        document.getElementById('game-section').style.display = 'none';
+        document.getElementById('detail-section').style.display = 'none';
+        const info = document.getElementById('info-section');
+        const list = document.getElementById('car-list');
+        document.getElementById('brand-title').innerText = brand.toUpperCase() + " REPRESENTATIVE SEDANS";
+        info.style.display = 'block';
+        list.innerHTML = '';
+        brandData[brand].forEach((car, index) => {
+            list.innerHTML += `
+                <div class="car-spec-box" onclick="showDetail('${brand}', ${index})">
+                    <img src="${car.img}" class="car-photo" alt="${car.name}">
+                    <div class="car-detail-pad">
+                        <h3>${car.name}</h3>
+                        <div class="spec-row"><span>ENGINE</span><span>${car.eng}</span></div>
+                        <div class="spec-row"><span>OUTPUT</span><span>${car.out}</span></div>
+                        <div class="spec-row"><span>CORE TECH</span><span>${car.tech}</span></div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function showDetail(brand, index) {
+        const car = brandData[brand][index];
+        document.getElementById('info-section').style.display = 'none';
+        const detail = document.getElementById('detail-section');
+        detail.style.display = 'block';
+        document.getElementById('detail-car-name').innerText = car.name;
+        document.getElementById('detail-img').src = car.img;
+        let specsHTML = `
+            <div class="spec-row" style="border-bottom:1px solid #333; padding-bottom:10px;"><span>ENGINE SYSTEM</span><span style="color:var(--neon-pink)">${car.eng}</span></div>
+            <div class="spec-row" style="border-bottom:1px solid #333; padding-bottom:10px;"><span>PERFORMANCE</span><span style="color:var(--neon-pink)">${car.out}</span></div>
+        `;
+        car.deep.forEach(d => {
+            const [label, value] = d.split(':');
+            specsHTML += `<div class="spec-row" style="margin-top:10px;"><span>${label.trim()}</span><span>${value.trim()}</span></div>`;
+        });
+        document.getElementById('detail-specs').innerHTML = specsHTML;
+    }
+
+    function goBack() { displayBrand(currentBrand); }
+
+    const canvas = document.getElementById('raceCanvas');
+    const ctx = canvas.getContext('2d');
+    let gameRunning = false, speed = 0, playerX = 400, boost = 100, isBoosting = false, lastUpTime = 0, enemies = [];
+
+    function initGame() {
+        document.getElementById('info-section').style.display = 'none';
+        document.getElementById('detail-section').style.display = 'none';
+        document.getElementById('game-section').style.display = 'block';
+        gameRunning = true; speed = 0; playerX = 400; boost = 100; enemies = [];
+        animate();
+    }
+
+    function animate() {
+        if(!gameRunning) return;
+        ctx.fillStyle = '#050505';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#1a1a1a';
+        for(let i=0; i<canvas.height; i+=20) {
+            ctx.beginPath(); ctx.moveTo(0, i + (speed % 20)); ctx.lineTo(canvas.width, i + (speed % 20)); ctx.stroke();
+        }
+        const pY = 400;
+        ctx.shadowBlur = isBoosting ? 30 : 10;
+        ctx.shadowColor = isBoosting ? varColor('--neon-pink') : varColor('--neon-blue');
+        ctx.fillStyle = '#111'; ctx.fillRect(playerX-25, pY, 50, 80);
+        ctx.fillStyle = isBoosting ? varColor('--neon-pink') : varColor('--neon-blue');
+        ctx.fillRect(playerX-20, pY+15, 40, 20);
+        if(isBoosting) {
+            ctx.fillStyle = '#fff';
+            for(let j=0; j<5; j++) { ctx.fillRect(playerX - 15 + (Math.random()*30), pY + 80, 4, Math.random()*40); }
+        }
+        ctx.shadowBlur = 0;
+        if(Math.random() < 0.03) enemies.push({x: Math.random()*700+50, y: -100, s: Math.random()*5+5});
+        enemies.forEach((en, i) => {
+            en.y += en.s + (speed/10);
+            ctx.fillStyle = '#333'; ctx.fillRect(en.x-25, en.y, 50, 80);
+            if(Math.abs(en.x - playerX) < 45 && Math.abs(en.y - pY) < 70) { gameRunning = false; alert("MISSION FAILED: COLLISION DETECTED"); }
+            if(en.y > 600) enemies.splice(i, 1);
+        });
+        if(isBoosting && boost > 0) { speed = Math.min(speed + 1, 80); boost -= 0.8; }
+        else { speed = Math.max(speed - 0.5, 0); if(boost < 100) boost += 0.2; isBoosting = false; }
+        document.getElementById('speedo').innerText = Math.floor(speed * 4);
+        document.getElementById('boost-fill').style.width = boost + "%";
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if(!gameRunning) return;
+        if(e.key === 'ArrowUp' || e.key === 'w') { const now = Date.now(); if(now - lastUpTime < 250) isBoosting = true; lastUpTime = now; }
+        if(e.key === 'ArrowLeft' || e.key === 'a') playerX -= 25;
+        if(e.key === 'ArrowRight' || e.key === 'd') playerX += 25;
+    });
+    window.addEventListener('keyup', (e) => { if(e.key === 'ArrowUp' || e.key === 'w') isBoosting = false; });
+    function varColor(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    window.onload = () => displayBrand('Hyundai');
+</script>
+
+</body>
+</html>
